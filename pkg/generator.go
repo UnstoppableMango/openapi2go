@@ -1,11 +1,11 @@
 package openapi2go
 
 import (
+	"cmp"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"strings"
 
 	"charm.land/log/v2"
 	"github.com/google/uuid"
@@ -151,16 +151,21 @@ func (g *Generator) TypeName(name string, schema *base.Schema) *ast.Ident {
 	return ast.NewIdent(name) // overkill? yes
 }
 
+// packageName prefers the configured name, then the spec's title, then the
+// default, so an explicit --package-name always wins.
 func (g *Generator) packageName() string {
-	if name := g.doc.Info.Title; validPackageName(name) {
-		return name
-	} else {
+	if g.PackageName != "" {
 		return g.PackageName
 	}
+	if g.doc.Info != nil && token.IsIdentifier(g.doc.Info.Title) {
+		return g.doc.Info.Title
+	}
+
+	return config.DefaultPackageName
 }
 
 func (g *Generator) filename() string {
-	return g.packageName() + g.FileNameSuffix
+	return g.packageName() + cmp.Or(g.FileNameSuffix, config.Default.FileNameSuffix)
 }
 
 func (g *Generator) parseFile(fset *token.FileSet) (*ast.File, error) {
@@ -173,8 +178,4 @@ func (g *Generator) parseFile(fset *token.FileSet) (*ast.File, error) {
 
 func Generate(fset *token.FileSet, doc v3.Document, config config.Config) ([]*ast.File, error) {
 	return NewGenerator(doc, config).Execute(fset)
-}
-
-func validPackageName(name string) bool {
-	return !strings.ContainsAny(name, " \t\n") // TODO
 }

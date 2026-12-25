@@ -46,12 +46,15 @@ var (
 			}
 
 			for _, f := range files {
-				w, err := opts.OutputWriter(fsys)
+				w, err := opts.OutputWriter(fsys, fset.Position(f.Package).Filename)
 				if err != nil {
 					cli.Fail(err)
 				}
 
 				if err := format.Node(w, fset, f); err != nil {
+					cli.Fail(err)
+				}
+				if err := w.Close(); err != nil {
 					cli.Fail(err)
 				}
 			}
