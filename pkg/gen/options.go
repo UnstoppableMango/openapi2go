@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 
 	"charm.land/log/v2"
-	"github.com/pb33f/libopenapi"
 	v3 "github.com/pb33f/libopenapi/datamodel/high/v3"
 	"github.com/spf13/afero"
 	"github.com/unstoppablemango/openapi2go/pkg/config"
+	"github.com/unstoppablemango/openapi2go/pkg/openapi"
 )
 
 type Options struct {
@@ -17,21 +17,20 @@ type Options struct {
 	Output        string
 	PackageName   string
 	Specification string
-	Fs            afero.Fs
 }
 
-func (o Options) Apply(config *config.Config) {
-	if len(o.PackageName) > 0 {
-		config.PackageName = o.PackageName
-	}
-}
-
-func (o Options) OutputWriter(fsys afero.Fs) (io.Writer, error) {
+// OutputWriter opens where a generated file named name goes: stdout when
+// Output is empty, name inside Output when it is a directory, else Output.
+func (o Options) OutputWriter(fsys afero.Fs, name string) (io.WriteCloser, error) {
 	if len(o.Output) == 0 {
-		return os.Stdout, nil
+		return nopCloser{os.Stdout}, nil
 	}
 
-	out := filepath.Join(o.Output, "petstore.go")
+	out := o.Output
+	if info, err := fsys.Stat(out); err == nil && info.IsDir() {
+		out = filepath.Join(out, filepath.Base(name))
+	}
+
 	log.Info("Writing", "out", out)
 	return fsys.Create(out)
 }
@@ -54,14 +53,9 @@ func (o Options) ReadSpec(fsys afero.Fs) (v3.Document, error) {
 		return v3.Document{}, err
 	}
 
-	docModel, err := libopenapi.NewDocument(spec)
-	if err != nil {
-		return v3.Document{}, nil
-	}
-
-	doc, err := docModel.BuildV3Model()
-	if err != nil {
-		return v3.Document{}, err
-	}
-	return doc.Model, nil
+	return openapi.ParseDocument(spec)
 }
+
+type nopCloser struct{ io.Writer }
+
+func (nopCloser) Close() error { return nil }
