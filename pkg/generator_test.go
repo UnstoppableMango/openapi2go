@@ -248,6 +248,8 @@ components:
 			Entry("default when the title has spaces", "My API", "", config.DefaultPackageName),
 			Entry("default when the title has a dash", "my-api", "", config.DefaultPackageName),
 			Entry("default when the title has a tab", "My\tAPI", "", config.DefaultPackageName),
+			Entry("default when the title is init", "init", "", config.DefaultPackageName),
+			Entry("default when the title starts with an underscore", "_client", "", config.DefaultPackageName),
 		)
 	})
 

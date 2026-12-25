@@ -6,6 +6,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"strings"
 
 	"charm.land/log/v2"
 	"github.com/google/uuid"
@@ -157,11 +158,17 @@ func (g *Generator) packageName() string {
 	if g.PackageName != "" {
 		return g.PackageName
 	}
-	if g.doc.Info != nil && token.IsIdentifier(g.doc.Info.Title) {
+	if g.doc.Info != nil && usableTitle(g.doc.Info.Title) {
 		return g.doc.Info.Title
 	}
 
 	return config.DefaultPackageName
+}
+
+// usableTitle rejects `init`, which can't be imported, and a leading `_`,
+// which would name a file the go tool ignores.
+func usableTitle(title string) bool {
+	return token.IsIdentifier(title) && title != "init" && !strings.HasPrefix(title, "_")
 }
 
 func (g *Generator) filename() string {
