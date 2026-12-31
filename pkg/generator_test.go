@@ -233,41 +233,34 @@ components:
 	})
 
 	Describe("package name", func() {
-		Context("when doc title contains no spaces", func() {
-			It("uses the title as the package name", func() {
-				src, err := generate(fset, fieldSpec("mypkg", "name", "string"), config.Config{
-					PackageName:    "fallback",
-					FileNameSuffix: ".go",
+		DescribeTable("picks the config's name, then the title, then the default",
+			func(title, configured, expected string) {
+				src, err := generate(fset, fieldSpec(title, "name", "string"), config.Config{
+					PackageName: configured,
 				})
 
 				Expect(err).NotTo(HaveOccurred())
-				Expect(src).To(HavePrefix("package mypkg"))
-			})
-		})
+				Expect(src).To(HavePrefix("package " + expected + "\n"))
+			},
+			Entry("config name over a valid title", "mypkg", "override", "override"),
+			Entry("valid title without a config name", "mypkg", "", "mypkg"),
+			Entry("config name when the title has spaces", "My API", "myapi", "myapi"),
+			Entry("default when the title has spaces", "My API", "", config.DefaultPackageName),
+			Entry("default when the title has a dash", "my-api", "", config.DefaultPackageName),
+			Entry("default when the title has a tab", "My\tAPI", "", config.DefaultPackageName),
+			Entry("default when the title is init", "init", "", config.DefaultPackageName),
+			Entry("default when the title starts with an underscore", "_client", "", config.DefaultPackageName),
+		)
+	})
 
-		Context("when doc title contains spaces", func() {
-			It("falls back to config PackageName", func() {
-				src, err := generate(fset, fieldSpec("My API", "name", "string"), config.Config{
-					PackageName:    "myapi",
-					FileNameSuffix: ".go",
-				})
+	It("names the file after the package and the default suffix", func() {
+		doc, err := openapi.ParseDocument([]byte(fieldSpec("mypkg", "name", "string")))
+		Expect(err).NotTo(HaveOccurred())
 
-				Expect(err).NotTo(HaveOccurred())
-				Expect(src).To(HavePrefix("package myapi"))
-			})
-		})
+		files, err := openapi2go.Generate(fset, doc, config.Config{})
 
-		Context("when doc title contains a tab", func() {
-			It("falls back to config PackageName", func() {
-				src, err := generate(fset, fieldSpec("My\tAPI", "name", "string"), config.Config{
-					PackageName:    "tabfallback",
-					FileNameSuffix: ".go",
-				})
-
-				Expect(err).NotTo(HaveOccurred())
-				Expect(src).To(HavePrefix("package tabfallback"))
-			})
-		})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(fset.Position(files[0].Package).Filename).To(Equal("mypkg.zz_generated.go"))
 	})
 
 	Describe("config", func() {

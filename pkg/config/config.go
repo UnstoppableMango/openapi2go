@@ -1,7 +1,10 @@
 package config
 
+// DefaultPackageName applies when neither the config nor the spec's title
+// names a package.
+const DefaultPackageName = "openapi2go"
+
 var Default = &Config{
-	PackageName:    "openapi2go",
 	FileNameSuffix: ".zz_generated.go",
 }
 

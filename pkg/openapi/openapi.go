@@ -8,7 +8,7 @@ import (
 func ParseDocument(data []byte) (v3.Document, error) {
 	docModel, err := libopenapi.NewDocument(data)
 	if err != nil {
-		return v3.Document{}, nil
+		return v3.Document{}, err
 	}
 
 	doc, err := docModel.BuildV3Model()

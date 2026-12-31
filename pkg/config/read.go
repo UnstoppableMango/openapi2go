@@ -12,7 +12,8 @@ func ReadFile(fs afero.Fs, file string) (*Config, error) {
 	data, err := afero.ReadFile(fs, file)
 	if err != nil {
 		log.Debug("ReadFile", "file", file, "err", err)
-		return Default, nil
+		c := *Default
+		return &c, nil
 	}
 
 	var c Config
