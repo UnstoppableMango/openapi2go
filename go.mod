@@ -6,8 +6,8 @@ require (
 	charm.land/log/v2 v2.0.1
 	github.com/goccy/go-yaml v1.19.2
 	github.com/google/uuid v1.6.0
-	github.com/onsi/ginkgo/v2 v2.40.2
-	github.com/onsi/gomega v1.47.4
+	github.com/onsi/ginkgo/v2 v2.41.0
+	github.com/onsi/gomega v1.47.6
 	github.com/pb33f/libopenapi v0.46.0
 	github.com/spf13/afero v1.16.1
 	github.com/spf13/cobra v1.10.2
@@ -114,7 +114,7 @@ require (
 	github.com/golangci/swaggoswag v0.0.0-20250504205917-77f2aca3143e // indirect
 	github.com/golangci/unconvert v0.0.0-20250410112200-a129a6e6413e // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
+	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5 // indirect
 	github.com/gordonklaus/ineffassign v0.2.0 // indirect
 	github.com/gostaticanalysis/analysisutil v0.7.1 // indirect
 	github.com/gostaticanalysis/comment v1.5.0 // indirect
